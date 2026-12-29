@@ -14,8 +14,14 @@ constexpr uint8_t PIN_SCL = 22;
 constexpr bool CALIBRATED = false;
 
 // ---- Ngõ ra: ESP32 -> MCP4725 (0-5V) -> van ----
-constexpr float DAC_VREF = 5.0f;       // VCC THỰC ĐO của MCP4725 (V), từ USB thường < 5V
-constexpr float DAC_LIMIT_V = 5.0f;    // điện áp lớn nhất cho phép đặt (V)
+constexpr valve::OutputConfig OUTPUT_CFG = {
+    5.0f,    // vref: VCC THỰC ĐO của MCP4725 (V), từ USB thường < 5V
+    5.0f,    // limit: điện áp lớn nhất cho phép xuất ra (V)
+    0.0f,    // signalMin: điện áp điều khiển ứng với pMin (V)
+    10.0f,   // signalMax: điện áp điều khiển ứng với pMax (V). Van loại 0-5V thì đổi thành 5
+    0.0f,    // pMin (kPa)
+    600.0f,  // pMax (kPa) - GIÁ TRỊ TẠM, lấy theo nhãn van
+};
 
 // ---- Hồi tiếp: van -> cầu phân áp -> GPIO34 ----
 constexpr valve::FeedbackConfig FEEDBACK_CFG = {

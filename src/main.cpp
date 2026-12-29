@@ -17,46 +17,93 @@ static Mcp4725 dac(Wire);
 static WebServer server(80);
 
 static bool dacOk = false;
-static float setpointVolts = 0;
+static bool running = false;  // chỉ xuất áp sau khi người dùng đặt ngưỡng max và Start
+static float maxKpa = 0;      // ngưỡng của lần chạy hiện tại
+static float setpointKpa = 0;
 static uint16_t dacCode = 0;
 static float adcVolts = 0;       // tại chân GPIO34
 static float feedbackVolts = 0;  // trên dây FB, trước cầu phân áp
 
 // ---- Điều khiển ----
 
-static void onDacFailure() {
-  // Không tự khôi phục điện áp cũ khi DAC kết nối lại: người dùng phải đặt lại.
-  dacOk = false;
+static void clearOutputState() {
+  running = false;
+  maxKpa = 0;
+  setpointKpa = OUTPUT_CFG.pMin;
   dacCode = 0;
-  setpointVolts = 0;
-  Serial.println("LOI: mat ket noi MCP4725, diem dat ve 0V");
 }
 
-// Trả về mã HTTP; message là nội dung báo cho người dùng.
-static int applySetpoint(const char* text, String& message) {
-  float volts;
+static void onDacFailure() {
+  // Đứt I2C thì MCP4725 vẫn giữ điện áp cũ, firmware không thể hạ về 0 cho tới khi nối lại.
+  // Không tự khôi phục áp suất cũ khi DAC kết nối lại: người dùng phải Start lại.
+  dacOk = false;
+  clearOutputState();
+  Serial.println("LOI: mat ket noi MCP4725, van co the con giu ap cu");
+}
+
+// Các lệnh trả về mã HTTP; message là nội dung báo cho người dùng.
+
+static int setPressure(float kpa, String& message) {
   uint16_t code;
-  if (!valve::parseNumber(text, volts)) {
+  if (!running) {
+    message = "Chưa Start";
+    return 409;
+  }
+  if (!valve::pressureToCode(kpa, maxKpa, OUTPUT_CFG, code)) {
+    message = "Ngoài dải cho phép: " + String(OUTPUT_CFG.pMin, 1) + " - " +
+              String(maxKpa, 1) + " kPa";
+    return 400;
+  }
+  if (!dac.write(code)) {
+    onDacFailure();
+    message = "Ghi MCP4725 thất bại! Van có thể vẫn giữ áp cũ, hãy khóa nguồn khí";
+    return 503;
+  }
+  dacCode = code;
+  setpointKpa = kpa;
+  message = "Đã đặt " + String(kpa, 1) + " kPa";
+  return 200;
+}
+
+static int cmdSet(const char* text, String& message) {
+  float kpa;
+  if (!valve::parseNumber(text, kpa)) {
     message = "Giá trị không hợp lệ";
     return 400;
   }
-  if (!valve::voltsToCode(volts, DAC_VREF, DAC_LIMIT_V, code)) {
-    message = "Ngoài dải cho phép: 0 - " +
-              String(valve::maxOutput(DAC_VREF, DAC_LIMIT_V), 2) + " V";
+  return setPressure(kpa, message);
+}
+
+static int cmdStart(const char* text, String& message) {
+  float limit;
+  if (running) {
+    message = "Đang chạy, hãy Stop trước khi đổi ngưỡng";
+    return 409;
+  }
+  if (!valve::parseNumber(text, limit) || !valve::validMaxPressure(limit, OUTPUT_CFG)) {
+    message = "Ngưỡng max phải lớn hơn " + String(OUTPUT_CFG.pMin, 1) + " và không quá " +
+              String(valve::reachablePressure(OUTPUT_CFG), 1) + " kPa";
     return 400;
   }
   if (!dacOk) {
     message = "MCP4725 không phản hồi";
     return 503;
   }
-  if (!dac.write(code)) {
+  running = true;
+  maxKpa = limit;
+  const int status = setPressure(OUTPUT_CFG.pMin, message);
+  if (status == 200) message = "Đã Start, ngưỡng max " + String(limit, 1) + " kPa";
+  return status;
+}
+
+static int cmdStop(String& message) {
+  clearOutputState();
+  if (!dac.write(0)) {
     onDacFailure();
-    message = "Ghi MCP4725 thất bại";
+    message = "Không gửi được 0V tới MCP4725! Van có thể vẫn giữ áp cũ, hãy khóa nguồn khí";
     return 503;
   }
-  dacCode = code;
-  setpointVolts = volts;
-  message = "Đã đặt " + String(volts, 2) + " V";
+  message = "Đã Stop, ngõ ra về 0V";
   return 200;
 }
 
@@ -70,14 +117,15 @@ static void sampleFeedback() {
 // ---- Giao diện ----
 
 static String statusJson() {
-  char buf[320];
+  char buf[384];
   snprintf(buf, sizeof(buf),
            "{\"pressure_kpa\":%.2f,\"feedback_v\":%.3f,\"adc_v\":%.3f,\"feedback_ok\":%s,"
-           "\"setpoint_v\":%.3f,\"max_v\":%.3f,\"dac_code\":%u,\"dac_ok\":%s,"
-           "\"calibrated\":%s}",
+           "\"running\":%s,\"max_kpa\":%.2f,\"setpoint_kpa\":%.2f,\"reachable_kpa\":%.2f,"
+           "\"dac_v\":%.3f,\"dac_ok\":%s,\"calibrated\":%s}",
            valve::feedbackToPressure(feedbackVolts, FEEDBACK_CFG), feedbackVolts, adcVolts,
-           valve::feedbackOk(feedbackVolts, FEEDBACK_CFG) ? "true" : "false", setpointVolts,
-           valve::maxOutput(DAC_VREF, DAC_LIMIT_V), static_cast<unsigned>(dacCode),
+           valve::feedbackOk(feedbackVolts, FEEDBACK_CFG) ? "true" : "false",
+           running ? "true" : "false", maxKpa, setpointKpa,
+           valve::reachablePressure(OUTPUT_CFG), valve::codeToVolts(dacCode, OUTPUT_CFG.vref),
            dacOk ? "true" : "false", CALIBRATED ? "true" : "false");
   return String(buf);
 }
@@ -86,15 +134,25 @@ static void setupServer() {
   server.on("/", HTTP_GET, [] { server.send_P(200, "text/html; charset=utf-8", WEB_PAGE); });
   server.on("/api/status", HTTP_GET,
             [] { server.send(200, "application/json", statusJson()); });
+  server.on("/api/start", HTTP_POST, [] {
+    String message;
+    const int status = cmdStart(server.arg("max_kpa").c_str(), message);
+    server.send(status, "text/plain; charset=utf-8", message);
+  });
+  server.on("/api/stop", HTTP_POST, [] {
+    String message;
+    const int status = cmdStop(message);
+    server.send(status, "text/plain; charset=utf-8", message);
+  });
   server.on("/api/setpoint", HTTP_POST, [] {
     String message;
-    const int status = applySetpoint(server.arg("volts").c_str(), message);
+    const int status = cmdSet(server.arg("kpa").c_str(), message);
     server.send(status, "text/plain; charset=utf-8", message);
   });
   server.begin();
 }
 
-// Serial: gõ một số để đặt điện áp DAC (V), gõ "?" để xem trạng thái.
+// Serial: "start <max kPa>", "stop", một số để đặt áp suất (kPa), "?" để xem trạng thái.
 static void handleSerial() {
   static String line;
   while (Serial.available()) {
@@ -108,7 +166,13 @@ static void handleSerial() {
       Serial.println(statusJson());
     } else {
       String message;
-      applySetpoint(line.c_str(), message);
+      if (line == "stop") {
+        cmdStop(message);
+      } else if (line.startsWith("start ")) {
+        cmdStart(line.c_str() + 6, message);
+      } else {
+        cmdSet(line.c_str(), message);
+      }
       Serial.println(message);
     }
     line = "";
@@ -123,7 +187,7 @@ static void handleWifi(uint32_t now) {
     Serial.print("WiFi OK, mo http://");
     Serial.println(WiFi.localIP());
   } else if (!connected && wasConnected) {
-    Serial.println("Mat WiFi, dang ket noi lai (giu nguyen dien ap dat)");
+    Serial.println("Mat WiFi, dang ket noi lai (giu nguyen ap suat dat)");
     lastAttempt = now;
   } else if (!connected && now - lastAttempt >= WIFI_RETRY_MS) {
     lastAttempt = now;

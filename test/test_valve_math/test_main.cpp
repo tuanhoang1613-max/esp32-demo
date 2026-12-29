@@ -9,24 +9,41 @@ static const FeedbackConfig FB_0_10V = {33.0f, 10.0f, 0.0f, 10.0f, 0.0f, 600.0f}
 void setUp() {}
 void tearDown() {}
 
-void test_volts_to_code() {
+// {vref, limit, signalMin, signalMax, pMin, pMax}
+static const OutputConfig IN_0_10V = {5.0f, 5.0f, 0.0f, 10.0f, 0.0f, 600.0f};
+static const OutputConfig IN_0_5V = {5.0f, 5.0f, 0.0f, 5.0f, 0.0f, 600.0f};
+static const OutputConfig LOW_VCC = {4.7f, 5.0f, 0.0f, 10.0f, 0.0f, 600.0f};
+
+void test_reachable_pressure() {
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 300.0f, reachablePressure(IN_0_10V));
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 600.0f, reachablePressure(IN_0_5V));
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 282.0f, reachablePressure(LOW_VCC));
+}
+
+void test_max_pressure_validation() {
+  TEST_ASSERT_TRUE(validMaxPressure(300.0f, IN_0_10V));
+  TEST_ASSERT_FALSE(validMaxPressure(301.0f, IN_0_10V));
+  TEST_ASSERT_FALSE(validMaxPressure(0.0f, IN_0_10V));
+  TEST_ASSERT_FALSE(validMaxPressure(NAN, IN_0_10V));
+}
+
+void test_pressure_to_code() {
   uint16_t code = 1;
-  TEST_ASSERT_TRUE(voltsToCode(0.0f, 5.0f, 5.0f, code));
+  TEST_ASSERT_TRUE(pressureToCode(0.0f, 200.0f, IN_0_10V, code));
   TEST_ASSERT_EQUAL_UINT16(0, code);
-  TEST_ASSERT_TRUE(voltsToCode(2.5f, 5.0f, 5.0f, code));
+  TEST_ASSERT_TRUE(pressureToCode(150.0f, 200.0f, IN_0_10V, code));
   TEST_ASSERT_EQUAL_UINT16(2048, code);
   TEST_ASSERT_FLOAT_WITHIN(0.001f, 2.5f, codeToVolts(code, 5.0f));
-  TEST_ASSERT_TRUE(voltsToCode(5.0f, 5.0f, 5.0f, code));
+  TEST_ASSERT_TRUE(pressureToCode(600.0f, 600.0f, IN_0_5V, code));
   TEST_ASSERT_EQUAL_UINT16(4095, code);
 }
 
-void test_rejects_out_of_range_volts() {
+void test_rejects_pressure_above_max() {
   uint16_t code = 7;
-  TEST_ASSERT_FALSE(voltsToCode(-0.1f, 5.0f, 5.0f, code));
-  TEST_ASSERT_FALSE(voltsToCode(5.1f, 5.0f, 5.0f, code));
-  TEST_ASSERT_FALSE(voltsToCode(5.1f, 5.3f, 5.0f, code));
-  TEST_ASSERT_FALSE(voltsToCode(4.8f, 4.7f, 5.0f, code));
-  TEST_ASSERT_FALSE(voltsToCode(NAN, 5.0f, 5.0f, code));
+  TEST_ASSERT_FALSE(pressureToCode(200.1f, 200.0f, IN_0_10V, code));
+  TEST_ASSERT_FALSE(pressureToCode(400.0f, 500.0f, IN_0_10V, code));
+  TEST_ASSERT_FALSE(pressureToCode(-1.0f, 200.0f, IN_0_10V, code));
+  TEST_ASSERT_FALSE(pressureToCode(NAN, 200.0f, IN_0_10V, code));
   TEST_ASSERT_EQUAL_UINT16(7, code);
 }
 
@@ -57,8 +74,10 @@ void test_parse_number() {
 
 int main() {
   UNITY_BEGIN();
-  RUN_TEST(test_volts_to_code);
-  RUN_TEST(test_rejects_out_of_range_volts);
+  RUN_TEST(test_reachable_pressure);
+  RUN_TEST(test_max_pressure_validation);
+  RUN_TEST(test_pressure_to_code);
+  RUN_TEST(test_rejects_pressure_above_max);
   RUN_TEST(test_feedback_conversion);
   RUN_TEST(test_broken_wire_detection);
   RUN_TEST(test_parse_number);

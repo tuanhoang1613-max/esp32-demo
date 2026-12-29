@@ -36,13 +36,13 @@ Tên dây van ghi theo chức năng; xác định màu bằng datasheet.
 lẫn 0-10V. ADC của ESP32 kém chính xác khi chân dưới khoảng 0.15V (FB dưới khoảng 0.65V).
 
 **Ngõ ra 0-5V:** MCP4725 xuất tối đa bằng VCC của nó. Nếu ngõ vào van là loại 0-10V như trong
-bảng gốc thì 5V chỉ ứng với khoảng 50% dải áp suất.
+bảng gốc thì 5V chỉ ứng với khoảng 50% dải áp suất, và firmware không nhận ngưỡng max cao hơn mức đó.
 
 ## Hiệu chuẩn (`include/config.h`)
 
-1. Đo VCC thật của MCP4725, điền `DAC_VREF`.
-2. Điền dải áp suất và dải điện áp FB của van theo datasheet.
+1. Đo VCC thật của MCP4725, điền `vref`.
+2. Điền dải áp suất và dải điện áp ngõ vào (`signalMin/Max`), FB (`vMin/vMax`) theo datasheet.
 3. Điền giá trị điện trở đo được vào `rTop`, `rBottom`.
-4. Chưa nối van: đặt vài mức, đo điện áp ra và so với giá trị đặt trên web.
+4. Chưa nối van: Start, đặt vài mức, đo VOUT và so với "Điện áp DAC" trên web.
 5. Nối van ở áp thấp, so áp suất với đồng hồ cơ ở ít nhất 3 điểm.
 6. Khớp rồi mới đổi `CALIBRATED` thành `true`.
