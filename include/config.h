@@ -1,0 +1,33 @@
+// Toàn bộ thông số phần cứng và hiệu chuẩn nằm ở đây.
+#pragma once
+
+#include <Arduino.h>
+#include <ValveMath.h>
+
+// ---- Chân (theo bảng đấu dây) ----
+constexpr uint8_t PIN_FEEDBACK = 34;  // ADC1, dùng được khi WiFi đang bật
+constexpr uint8_t PIN_SDA = 21;
+constexpr uint8_t PIN_SCL = 22;
+
+// Đổi thành true SAU KHI đã xác nhận mọi giá trị bên dưới bằng datasheet/đồng hồ đo.
+// Khi còn false, web và Serial luôn cảnh báo số áp suất chưa đáng tin.
+constexpr bool CALIBRATED = false;
+
+// ---- Ngõ ra: ESP32 -> MCP4725 (0-5V) -> van ----
+constexpr float DAC_VREF = 5.0f;       // VCC THỰC ĐO của MCP4725 (V), từ USB thường < 5V
+constexpr float DAC_LIMIT_V = 5.0f;    // điện áp lớn nhất cho phép đặt (V)
+
+// ---- Hồi tiếp: van -> cầu phân áp -> GPIO34 ----
+constexpr valve::FeedbackConfig FEEDBACK_CFG = {
+    33.0f,   // rTop: điện trở từ dây FB tới GPIO34 (kOhm)
+    10.0f,   // rBottom: điện trở từ GPIO34 tới GND (kOhm)
+    1.0f,    // vMin: điện áp FB tại pMin (V) - GIẢ ĐỊNH, kiểm tra datasheet
+    5.0f,    // vMax: điện áp FB tại pMax (V) - GIẢ ĐỊNH, kiểm tra datasheet
+    0.0f,    // pMin (kPa)
+    600.0f,  // pMax (kPa) - GIÁ TRỊ TẠM, lấy theo nhãn van
+};
+
+constexpr uint32_t SAMPLE_INTERVAL_MS = 100;
+constexpr int ADC_SAMPLES = 64;
+constexpr uint32_t DAC_REFRESH_MS = 1000;
+constexpr uint32_t WIFI_RETRY_MS = 15000;

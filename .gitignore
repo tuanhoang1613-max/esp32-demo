@@ -1,0 +1,4 @@
+.pio/
+.vscode/
+# Chứa mật khẩu WiFi - không bao giờ commit
+include/secrets.h
