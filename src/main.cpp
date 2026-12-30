@@ -164,6 +164,8 @@ static void handleSerial() {
       if (line.length() < 32) line += c;
       continue;
     }
+    line.trim();
+    line.toLowerCase();
     if (line.length() == 0) continue;
     if (line == "?") {
       Serial.println(statusJson());

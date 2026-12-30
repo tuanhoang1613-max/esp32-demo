@@ -108,21 +108,22 @@ const POLL_MS=200,KEEP_S=600,GAP_S=1.5;
 // Dung sai trước khi báo vượt ngưỡng, để nhiễu ADC khi đặt sát max không làm cảnh báo nhấp nháy.
 const OVER_KPA=3;
 // target: giá trị đang hiện trên thanh trượt; pending: lệnh mới nhất chưa gửi.
-let limit=0,target=0,pending=null,sending=false,typing=false;
+// cmdSeq: tăng mỗi lần đặt áp, để bỏ qua trạng thái đã đọc trước lệnh mới nhất.
+let limit=0,target=0,pending=null,sending=false,typing=false,cmdSeq=0;
 // hist: {t giây theo đồng hồ ESP32, p áp thực hoặc null, s áp đặt, m ngưỡng hoặc null}
 let hist=[],win=120,hover=null;
 function show(v){target=v;$('s').value=v;$('v').value=v;typing=false;}
-async function post(url,data){
+async function post(url,data,failed='Gửi lệnh thất bại.'){
   try{
     const r=await fetch(url,{method:'POST',body:new URLSearchParams(data),signal:AbortSignal.timeout(3000)});
     $('msg').textContent=await r.text();
-  }catch(e){$('msg').textContent='Gửi lệnh thất bại.';}
+  }catch(e){$('msg').textContent=failed;}
 }
 // Gửi lần lượt, chỉ giữ lệnh mới nhất, nên kéo nhanh không làm lệnh tới sai thứ tự.
 async function setP(v){
   v=Math.round(Math.min(limit,Math.max(0,v))*10)/10;
   if(v>limit)v=limit;
-  show(v);pending=v;
+  show(v);pending=v;cmdSeq++;
   if(sending)return;
   sending=true;
   while(pending!==null){const x=pending;pending=null;await post('/api/setpoint',{kpa:x});}
@@ -182,7 +183,7 @@ function draw(){
 }
 async function refresh(){
   try{
-    const busy=sending;
+    const seq=cmdSeq;
     const r=await fetch('/api/status',{signal:AbortSignal.timeout(3000)});
     const s=await r.json(),w=[],reach=Math.floor(s.reachable_kpa*10)/10;
     limit=s.max_kpa;
@@ -202,7 +203,10 @@ async function refresh(){
     $('setBox').disabled=!s.running;
     if(s.running){$('s').max=limit;$('v').max=limit;$('max').value=limit;}
     if(!s.running)show(0);
-    else if(!busy&&!sending&&!typing)show(s.setpoint_kpa);
+    else if(seq===cmdSeq&&!sending){
+      // Đang gõ dở thì giữ ô số, nhưng thanh trượt và nút +/- vẫn theo giá trị thật.
+      if(typing)$('s').value=target=s.setpoint_kpa;else show(s.setpoint_kpa);
+    }
     if(!s.dac_ok)w.push('⚠ Không giao tiếp được với MCP4725. Van có thể vẫn giữ áp cũ: hãy khóa nguồn khí!');
     if(!s.feedback_ok)w.push('⚠ Mất tín hiệu hồi tiếp từ van.');
     else if(s.running&&s.pressure_kpa>limit+OVER_KPA)w.push('⚠ Áp suất thực đang vượt áp an toàn!');
@@ -223,7 +227,7 @@ $('s').oninput=()=>setP(+$('s').value);
 $('v').oninput=()=>{typing=true;};
 for(const b of document.querySelectorAll('[data-d]'))b.onclick=()=>setP(target+ +b.dataset.d);
 // STOP luôn bấm được, kể cả khi trang đang báo mất kết nối.
-$('stop').onclick=()=>{pending=null;post('/api/stop',{});};
+$('stop').onclick=()=>{pending=null;post('/api/stop',{},'Gửi STOP thất bại! Van có thể vẫn giữ áp: bấm lại hoặc khóa nguồn khí.');};
 for(const b of document.querySelectorAll('[data-w]'))b.onclick=()=>{win=+b.dataset.w;
   for(const x of document.querySelectorAll('[data-w]'))x.setAttribute('aria-pressed',x===b);draw();};
 const clamp=x=>Math.min(1,Math.max(0,x));
