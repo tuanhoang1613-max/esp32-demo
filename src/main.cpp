@@ -78,11 +78,11 @@ static int cmdSet(const char* text, String& message) {
 static int cmdStart(const char* text, String& message) {
   float limit;
   if (running) {
-    message = "Đang chạy, hãy Stop trước khi đổi ngưỡng";
+    message = "Đang chạy, hãy Stop trước khi đổi áp an toàn";
     return 409;
   }
   if (!valve::parseNumber(text, limit) || !valve::validMaxPressure(limit, OUTPUT_CFG)) {
-    message = "Ngưỡng max phải lớn hơn " + String(OUTPUT_CFG.pMin, 1) + " và không quá " +
+    message = "Áp an toàn phải lớn hơn " + String(OUTPUT_CFG.pMin, 1) + " và không quá " +
               String(valve::reachablePressure(OUTPUT_CFG), 1) + " kPa";
     return 400;
   }
@@ -93,7 +93,7 @@ static int cmdStart(const char* text, String& message) {
   running = true;
   maxKpa = limit;
   const int status = setPressure(OUTPUT_CFG.pMin, message);
-  if (status == 200) message = "Đã Start, ngưỡng max " + String(limit, 1) + " kPa";
+  if (status == 200) message = "Đã Start, áp an toàn " + String(limit, 1) + " kPa";
   return status;
 }
 

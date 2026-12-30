@@ -43,6 +43,7 @@ input[type=range]{width:100%;height:2.4rem;margin:0;accent-color:var(--fb)}
 input[type=number],button{font:inherit;padding:.6rem;border:1px solid var(--axis);border-radius:.4rem;background:var(--card);color:inherit}
 button{cursor:pointer;font-weight:600}
 button:disabled{cursor:default}
+#start{background:var(--fb);border-color:var(--fb);color:#fff}
 #stop{width:100%;background:#b3261e;border:0;color:#fff;font-size:1.1rem;padding:.9rem}
 @media(max-width:55.99rem){#stop{position:sticky;bottom:.5rem}}
 #msg{min-height:1.3em;margin:.7rem 0 0;color:var(--ink2);font-size:.9rem}
@@ -76,8 +77,9 @@ th{color:var(--ink2)}
 <div class="cols">
 <section class="card">
 <form id="startForm"><fieldset id="startBox" disabled>
-<legend>1. Ngưỡng áp max <small>(tối đa <span id="reach">--</span> kPa)</small></legend>
-<div class="row"><input id="max" type="number" step="0.1" required aria-label="Ngưỡng áp max (kPa)"><span class="u">kPa</span><button>Start</button></div>
+<legend>1. Áp suất an toàn <small>(tối đa <span id="reach">--</span> kPa)</small></legend>
+<div class="row"><input id="max" type="number" min="0.1" step="0.1" value="100" required aria-label="Áp suất an toàn (kPa)"><span class="u">kPa</span><button id="start">Start</button></div>
+<small>Mức áp cao nhất được phép điều khiển. Muốn đổi: STOP rồi nhập lại.</small>
 </fieldset></form>
 <form id="setForm"><fieldset id="setBox" disabled>
 <legend>2. Áp đặt <small id="lim"></small></legend>
@@ -97,7 +99,7 @@ th{color:var(--ink2)}
 <button id="csv">Tải CSV</button></div>
 <div class="key"><span><i style="border-color:var(--fb)"></i>Áp thực</span><span><i style="border-color:var(--sp)"></i>Áp đặt</span></div>
 <div id="plot"><svg id="c" tabindex="0" role="img" aria-label="Đồ thị áp thực và áp đặt theo thời gian. Dùng phím trái, phải để xem từng điểm."></svg><div id="tip" hidden></div></div>
-<details id="tb"><summary>Bảng số liệu gần nhất</summary><table><thead><tr><th>Trước đây (s)</th><th>Áp thực</th><th>Áp đặt</th><th>Ngưỡng max</th></tr></thead><tbody id="rows"></tbody></table></details>
+<details id="tb"><summary>Bảng số liệu gần nhất</summary><table><thead><tr><th>Trước đây (s)</th><th>Áp thực</th><th>Áp đặt</th><th>Áp an toàn</th></tr></thead><tbody id="rows"></tbody></table></details>
 </section>
 </div></main>
 <script>
@@ -151,7 +153,7 @@ function draw(){
   for(let v=bot;v<=top+st/2;v+=st)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--${v===bot?'axis':'grid'})"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${+v.toFixed(1)}</text>`;
   const n=W<480?2:{30:3,120:4,600:5}[win];
   for(let i=0;i<=n;i++){const d=win*(1-i/n);g+=`<text x="${X(now-d)}" y="${H-6}" text-anchor="${i===0?'start':i===n?'end':'middle'}">${ago(d)}</text>`;}
-  if(max!==null)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(max)}" y2="${Y(max)}" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${W-R}" y="${Y(max)-6}" text-anchor="end">Ngưỡng max ${max.toFixed(1)}</text>`;
+  if(max!==null)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(max)}" y2="${Y(max)}" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${W-R}" y="${Y(max)-6}" text-anchor="end">Áp an toàn ${max.toFixed(1)}</text>`;
   // Áp đặt vẽ dạng bậc; lệnh tới giữa hai mẫu nên đặt bậc ở mẫu trước, để áp thực không trông như tăng trước.
   // Ngắt nét khi mất tín hiệu hoặc mất kết nối, không nối thẳng qua khoảng trống.
   const path=(k,step)=>{let o='',prev=null;for(const d of pts){if(d[k]===null){prev=null;continue;}
@@ -166,7 +168,7 @@ function draw(){
     const d=pts.reduce((a,b)=>Math.abs(b.t-at)<Math.abs(a.t-at)?b:a),x=X(d.t);
     g+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="var(--axis)"/>`+dot(x,d.s,'sp')+dot(x,d.p,'fb');
     const f=v=>v===null?'--':v.toFixed(1);
-    tip.innerHTML=`${ago(now-d.t)}<br><i style="border-color:var(--fb)"></i><b>${f(d.p)}</b> Áp thực<br><i style="border-color:var(--sp)"></i><b>${f(d.s)}</b> Áp đặt`+(d.m===null?'':`<br><i style="border-top-style:dashed"></i><b>${f(d.m)}</b> Ngưỡng max`);
+    tip.innerHTML=`${ago(now-d.t)}<br><i style="border-color:var(--fb)"></i><b>${f(d.p)}</b> Áp thực<br><i style="border-color:var(--sp)"></i><b>${f(d.s)}</b> Áp đặt`+(d.m===null?'':`<br><i style="border-top-style:dashed"></i><b>${f(d.m)}</b> Áp an toàn`);
     tip.hidden=false;
     tip.style.left=(x+12+tip.offsetWidth>W?x-12-tip.offsetWidth:x+12)+'px';
   }else{tip.hidden=true;const d=hist[hist.length-1];g+=dot(X(d.t),d.p,'fb');}
@@ -189,8 +191,8 @@ async function refresh(){
     $('note').textContent=s.calibrated?'':'Chưa hiệu chuẩn với đồng hồ cơ';
     $('p').textContent=s.feedback_ok?s.pressure_kpa.toFixed(1):'--';
     $('sp').textContent=s.dac_ok?s.setpoint_kpa.toFixed(1):'không rõ';
-    const e=s.pressure_kpa-s.setpoint_kpa;
-    $('err').textContent=s.feedback_ok&&s.running?(e<0?'−':'+')+Math.abs(e).toFixed(1):'--';
+    const e=Math.round((s.pressure_kpa-s.setpoint_kpa)*10)/10;
+    $('err').textContent=s.feedback_ok&&s.running?(e<0?'−':e>0?'+':'')+Math.abs(e).toFixed(1):'--';
     $('dac').textContent=s.dac_ok?s.dac_v.toFixed(2)+' V':'không rõ';
     $('fb').textContent=s.feedback_v.toFixed(2)+' V';
     $('reach').textContent=reach.toFixed(1);
@@ -198,12 +200,12 @@ async function refresh(){
     $('lim').textContent=s.running?'(0 - '+limit.toFixed(1)+' kPa)':'(bấm Start trước)';
     $('startBox').disabled=s.running||!s.dac_ok;
     $('setBox').disabled=!s.running;
-    if(s.running){$('s').max=limit;$('v').max=limit;}
+    if(s.running){$('s').max=limit;$('v').max=limit;$('max').value=limit;}
     if(!s.running)show(0);
     else if(!busy&&!sending&&!typing)show(s.setpoint_kpa);
     if(!s.dac_ok)w.push('⚠ Không giao tiếp được với MCP4725. Van có thể vẫn giữ áp cũ: hãy khóa nguồn khí!');
     if(!s.feedback_ok)w.push('⚠ Mất tín hiệu hồi tiếp từ van.');
-    else if(s.running&&s.pressure_kpa>limit+OVER_KPA)w.push('⚠ Áp suất thực đang vượt ngưỡng max!');
+    else if(s.running&&s.pressure_kpa>limit+OVER_KPA)w.push('⚠ Áp suất thực đang vượt áp an toàn!');
     setWarn(w.join('\n'));
     record(s);$('plot').className='';draw();
   }catch(e){
@@ -231,7 +233,7 @@ $('c').onkeydown=e=>{const d={ArrowLeft:-0.01,ArrowRight:0.01}[e.key];if(d){e.pr
 $('tb').ontoggle=draw;window.onresize=draw;
 $('csv').onclick=()=>{
   const c=v=>v===null?'':v.toFixed(2);
-  const text='t_s,ap_thuc_kpa,ap_dat_kpa,nguong_max_kpa\n'+hist.map(d=>[d.t.toFixed(3),c(d.p),c(d.s),c(d.m)].join()).join('\n');
+  const text='t_s,ap_thuc_kpa,ap_dat_kpa,ap_an_toan_kpa\n'+hist.map(d=>[d.t.toFixed(3),c(d.p),c(d.s),c(d.m)].join()).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));
   a.download='ap-suat.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };

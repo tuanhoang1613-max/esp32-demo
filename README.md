@@ -24,8 +24,8 @@ Serial in ra địa chỉ IP; mở địa chỉ đó trên thiết bị cùng ho
 
 | Cách | Lệnh |
 |---|---|
-| Web | `http://<ip>/`: nhập ngưỡng áp max → Start → đặt áp bằng thanh trượt, ô số hoặc nút −/+; đồ thị áp thực/áp đặt theo thời gian (tối đa 10 phút, tính từ lúc mở trang), tải CSV |
-| Serial | `start 200` (ngưỡng max kPa), số kPa để đặt áp, `stop`, `?` xem trạng thái |
+| Web | `http://<ip>/`: nhập áp an toàn → Start → đặt áp bằng thanh trượt, ô số hoặc nút −/+; đồ thị áp thực/áp đặt theo thời gian (tối đa 10 phút, tính từ lúc mở trang), tải CSV |
+| Serial | `start 200` (áp an toàn kPa), số kPa để đặt áp, `stop`, `?` xem trạng thái |
 | `GET /api/status` | trạng thái dạng JSON |
 | `POST /api/start` | tham số form `max_kpa` |
 | `POST /api/setpoint` | tham số form `kpa`, ví dụ `curl -d kpa=100 http://<ip>/api/setpoint` |
@@ -36,9 +36,9 @@ Serial in ra địa chỉ IP; mở địa chỉ đó trên thiết bị cùng ho
 - Khi khởi động, DAC về 0V. Lần đầu, firmware ghi EEPROM của MCP4725 về 0, vì mặc định nhà máy
   là nửa thang và van sẽ tự tăng áp ngay khi có điện.
 - **Mất WiFi: van giữ nguyên áp suất đang đặt.** Cần nút dừng khẩn hoặc van xả cơ khí riêng.
-- Firmware từ chối mọi áp đặt vượt ngưỡng max. Ngưỡng này chặn **lệnh đặt**, không phải van an toàn:
-  áp hồi tiếp vượt ngưỡng chỉ hiện cảnh báo. Ngưỡng chỉ đúng khi đã hiệu chuẩn.
-- Đổi ngưỡng max phải Stop trước; khởi động lại ESP32 phải nhập lại ngưỡng.
+- Firmware từ chối mọi áp đặt vượt áp an toàn. Mức này chặn **lệnh đặt**, không phải van an toàn:
+  áp hồi tiếp vượt ngưỡng chỉ hiện cảnh báo. Mức này chỉ đúng khi đã hiệu chuẩn.
+- Đổi áp an toàn phải Stop trước; khởi động lại ESP32 phải nhập lại áp an toàn.
 - Mất MCP4725: **nếu chỉ đứt dây I2C, DAC vẫn giữ điện áp cũ và van vẫn giữ áp**; phải khóa
   nguồn khí. Khi nối lại, firmware đưa DAC về 0V và phải Start lại.
 - API không có mật khẩu: ai vào được hotspot đều điều khiển được van.

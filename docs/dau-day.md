@@ -60,7 +60,7 @@ rủi ro chứ không bảo vệ hoàn toàn. Trước khi cắm, đo FB ở áp
 cao nhất định dùng: phải dưới 2.5V.
 
 **Ngõ ra 0-3.3V:** MCP4725 xuất tối đa bằng VCC của nó. Với van 0-10V / 0-600 kPa,
-áp đặt tối đa là 198 kPa. Firmware không nhận ngưỡng max cao hơn mức đó.
+áp đặt tối đa là 198 kPa. Firmware không nhận áp an toàn cao hơn mức đó.
 
 ## Hiệu chuẩn (`include/config.h`)
 
