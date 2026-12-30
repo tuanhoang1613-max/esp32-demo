@@ -1,6 +1,6 @@
 # ESP32 điều khiển van điều áp
 
-Firmware cho ESP32 DevKit V1: kết nối hotspot WiFi, đặt áp suất van bằng 0-5V qua DAC MCP4725, đọc hồi tiếp
+Firmware cho ESP32 DevKit V1: kết nối hotspot WiFi, đặt áp suất van bằng 0-3.3V qua DAC MCP4725, đọc hồi tiếp
 của van ở GPIO34 và quy đổi ra kPa. Có trang web điều khiển, theo dõi trực tiếp và lệnh qua Serial.
 
 > **Đọc [docs/dau-day.md](docs/dau-day.md) trước khi cấp điện**, rồi làm theo

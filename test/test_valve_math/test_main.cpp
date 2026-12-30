@@ -12,11 +12,13 @@ void tearDown() {}
 // {vref, limit, signalMin, signalMax, pMin, pMax}
 static const OutputConfig IN_0_10V = {5.0f, 5.0f, 0.0f, 10.0f, 0.0f, 600.0f};
 static const OutputConfig IN_0_5V = {5.0f, 5.0f, 0.0f, 5.0f, 0.0f, 600.0f};
+static const OutputConfig VCC_3V3 = {3.3f, 3.3f, 0.0f, 10.0f, 0.0f, 600.0f};
 static const OutputConfig LOW_VCC = {4.7f, 5.0f, 0.0f, 10.0f, 0.0f, 600.0f};
 
 void test_reachable_pressure() {
   TEST_ASSERT_FLOAT_WITHIN(0.01f, 300.0f, reachablePressure(IN_0_10V));
   TEST_ASSERT_FLOAT_WITHIN(0.01f, 600.0f, reachablePressure(IN_0_5V));
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 198.0f, reachablePressure(VCC_3V3));
   TEST_ASSERT_FLOAT_WITHIN(0.01f, 282.0f, reachablePressure(LOW_VCC));
 }
 

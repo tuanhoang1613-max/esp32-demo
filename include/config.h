@@ -5,7 +5,7 @@
 #include <ValveMath.h>
 
 // ---- Chân (theo bảng đấu dây) ----
-constexpr uint8_t PIN_FEEDBACK = 34;  // ADC1, dùng được khi WiFi đang bật
+constexpr uint8_t PIN_FEEDBACK = 34;  // D34: đọc dây feedback của van. ADC1, dùng được khi có WiFi
 constexpr uint8_t PIN_SDA = 21;
 constexpr uint8_t PIN_SCL = 22;
 
@@ -13,10 +13,10 @@ constexpr uint8_t PIN_SCL = 22;
 // Khi còn false, web và Serial luôn cảnh báo số áp suất chưa đáng tin.
 constexpr bool CALIBRATED = false;
 
-// ---- Ngõ ra: ESP32 -> MCP4725 (0-5V) -> van ----
+// ---- Ngõ ra: ESP32 -> MCP4725 (chân OUT, 0-3.3V) -> ngõ vào điều khiển của van ----
 constexpr valve::OutputConfig OUTPUT_CFG = {
-    5.0f,    // vref: VCC THỰC ĐO của MCP4725 (V), từ USB thường < 5V
-    5.0f,    // limit: điện áp lớn nhất cho phép xuất ra (V)
+    3.3f,    // vref: VCC THỰC ĐO của MCP4725 (V), cấp từ chân 3V3 của ESP32
+    3.3f,    // limit: điện áp lớn nhất cho phép xuất ra (V)
     0.0f,    // signalMin: điện áp điều khiển ứng với pMin (V)
     10.0f,   // signalMax: điện áp điều khiển ứng với pMax (V). Van loại 0-5V thì đổi thành 5
     0.0f,    // pMin (kPa)
