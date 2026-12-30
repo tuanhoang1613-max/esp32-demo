@@ -5,7 +5,7 @@ của van ở GPIO34 và quy đổi ra kPa. Có trang web điều khiển, theo 
 
 > **Đọc [docs/dau-day.md](docs/dau-day.md) trước khi cấp điện**, rồi làm theo
 > [docs/van-hanh.md](docs/van-hanh.md). Bảng đấu dây ban đầu có vài điểm
-> có thể làm hỏng mạch. Dải áp suất và dải FB trong `include/config.h` hiện là giá trị tạm.
+> có thể làm hỏng mạch.
 
 ## Bắt đầu
 

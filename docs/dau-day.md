@@ -41,6 +41,8 @@ Van:
 
 ## Feedback
 
+Van này có FB loại **1-5V**.
+
 ```
 FB của van ──[ 10k ]──── D34
 ```
@@ -57,13 +59,13 @@ nhầm dây. Điện trở 10k nối tiếp giới hạn dòng vào chân (kho�
 rủi ro chứ không bảo vệ hoàn toàn. Trước khi cắm, đo FB ở áp thấp nhất và ở mức điều khiển
 cao nhất định dùng: phải dưới 2.5V.
 
-**Ngõ ra 0-3.3V:** MCP4725 xuất tối đa bằng VCC của nó. Van có ngõ vào 0-10V thì chỉ đạt khoảng
-33% dải áp suất, loại 0-5V thì khoảng 66%. Firmware không nhận ngưỡng max cao hơn mức đó.
+**Ngõ ra 0-3.3V:** MCP4725 xuất tối đa bằng VCC của nó. Với van 0-10V / 0-600 kPa,
+áp đặt tối đa là 198 kPa. Firmware không nhận ngưỡng max cao hơn mức đó.
 
 ## Hiệu chuẩn (`include/config.h`)
 
 1. Đo VCC thật của MCP4725, điền `vref`.
-2. Điền dải áp suất và dải điện áp ngõ vào (`signalMin/Max`), FB (`vMin/vMax`) theo datasheet.
+2. Nếu thay van khác: điền dải áp suất và dải điện áp ngõ vào (`signalMin/Max`), FB (`vMin/vMax`) theo datasheet.
 3. Không có cầu phân áp thì giữ `rTop` = 0. Nếu lắp cầu, điền giá trị đo được vào `rTop`, `rBottom`.
 4. Chưa nối van: Start, đặt vài mức, đo OUT và so với "Điện áp DAC" trên web.
 5. Nối van ở áp thấp, so áp suất với đồng hồ cơ ở ít nhất 3 điểm.
