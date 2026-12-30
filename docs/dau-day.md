@@ -8,10 +8,9 @@
    Nguồn 24V chỉ cấp cho van và module. ESP32 dùng USB; MCP4725 lấy nguồn từ chân 3V3 của ESP32.
 2. **Không nối `AVO` của module với `OUT` của MCP4725.** Đó là hai ngõ ra; 10V từ AVO vượt giới
    hạn chân OUT của MCP4725 (VCC + 0.3V). Mỗi lúc chỉ một nguồn được nối vào ngõ vào của van.
-3. **Kiểm tra lại dây đen và dây trắng.** Bảng gốc ghi đen = ngõ vào 0-10V, trắng = FB. Hướng dẫn
-   CKD dòng EVR (SM-606132-A) ghi ngược lại: nâu = +24V, **đen = ngõ ra analog 1-5V**,
-   xanh = 0V, **trắng = ngõ vào**. Chưa tìm được tài liệu nào của đúng mã EVR-2600, nên phải
-   đối chiếu nhãn/datasheet của van. Không được suy ra từ màu dây.
+3. **Màu dây van** (đen/trắng đã kiểm chứng từ một thiết kế khác): nâu = +24V, xanh = GND,
+   **đen = ngõ vào điều khiển, trắng = feedback**. Lưu ý tài liệu CKD dòng EVR ghi đen/trắng ngược
+   lại, nên nếu thay van khác phải kiểm tra lại.
 4. **Đo điện áp FB trước khi cắm vào D34** (xem mục "Feedback" bên dưới). Chân ESP32 chỉ chịu
    khoảng 3.3V.
 5. **Cấp MCP4725 bằng 3V3, không dùng VIN (5V).** Module có điện trở kéo SDA/SCL lên VCC; VCC = 5V
@@ -31,14 +30,14 @@ ESP32 ↔ MCP4725 (vị trí chân khi cổng USB hướng xuống):
 | SDA | D21 | cạnh phải, thứ 5 từ trên |
 | SCL | D22 | cạnh phải, thứ 2 từ trên |
 
-Van (ghi theo chức năng; xác định màu dây bằng datasheet):
+Van:
 
 | Van | Nối tới |
 |---|---|
-| +24V | Nguồn 24V + |
-| GND | Nguồn 24V GND, ESP32 GND, MCP4725 GND (chung mass) |
-| Ngõ vào điều khiển | MCP4725 OUT |
-| Feedback (FB) | điện trở nối tiếp 10 kΩ → D34 (cạnh trái, thứ 4 từ trên) |
+| Nâu: +24V | Nguồn 24V + |
+| Xanh: GND | Nguồn 24V GND, ESP32 GND, MCP4725 GND (chung mass) |
+| Đen: ngõ vào điều khiển | MCP4725 OUT |
+| Trắng: feedback (FB) | điện trở nối tiếp 10 kΩ → D34 (cạnh trái, thứ 4 từ trên) |
 
 ## Feedback
 

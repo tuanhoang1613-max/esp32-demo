@@ -4,8 +4,7 @@ Làm theo thứ tự. Bước sau chỉ an toàn khi bước trước đã đạ
 
 ## A. Lần đầu: kiểm tra khi CHƯA nối van và 24V
 
-1. Xác định chức năng 4 dây của van theo nhãn/datasheet, đặc biệt dây đen và trắng
-   (xem [dau-day.md](dau-day.md)). Ghi lại dải áp suất, dải điện áp ngõ vào và dải FB.
+1. Ghi lại từ nhãn/datasheet của van: dải áp suất, dải điện áp ngõ vào và dải FB.
 2. Điền các giá trị đó vào `include/config.h`; điền hotspot vào `include/secrets.h`.
 3. Nối ESP32 với MCP4725 theo [dau-day.md](dau-day.md), VCC lấy từ **3V3**. Chưa nối OUT và D34.
 4. Cắm USB, nạp code và mở Serial:
