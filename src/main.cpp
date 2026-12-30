@@ -21,6 +21,7 @@ static bool running = false;  // chỉ xuất áp sau khi người dùng đặt 
 static float maxKpa = 0;      // ngưỡng của lần chạy hiện tại
 static float setpointKpa = 0;
 static uint16_t dacCode = 0;
+static uint32_t sampleMs = 0;    // thời điểm lấy mẫu ADC gần nhất
 static float adcVolts = 0;       // tại chân GPIO34
 static float feedbackVolts = 0;  // trên dây FB của van
 
@@ -108,6 +109,7 @@ static int cmdStop(String& message) {
 }
 
 static void sampleFeedback() {
+  sampleMs = millis();
   uint32_t sumMv = 0;
   for (int i = 0; i < ADC_SAMPLES; ++i) sumMv += analogReadMilliVolts(PIN_FEEDBACK);
   adcVolts = sumMv / 1000.0f / ADC_SAMPLES;
@@ -119,9 +121,10 @@ static void sampleFeedback() {
 static String statusJson() {
   char buf[384];
   snprintf(buf, sizeof(buf),
-           "{\"pressure_kpa\":%.2f,\"feedback_v\":%.3f,\"adc_v\":%.3f,\"feedback_ok\":%s,"
+           "{\"t_ms\":%lu,\"pressure_kpa\":%.2f,\"feedback_v\":%.3f,\"adc_v\":%.3f,\"feedback_ok\":%s,"
            "\"running\":%s,\"max_kpa\":%.2f,\"setpoint_kpa\":%.2f,\"reachable_kpa\":%.2f,"
            "\"dac_v\":%.3f,\"dac_ok\":%s,\"calibrated\":%s}",
+           static_cast<unsigned long>(sampleMs),
            valve::feedbackToPressure(feedbackVolts, FEEDBACK_CFG), feedbackVolts, adcVolts,
            valve::feedbackOk(feedbackVolts, FEEDBACK_CFG) ? "true" : "false",
            running ? "true" : "false", maxKpa, setpointKpa,

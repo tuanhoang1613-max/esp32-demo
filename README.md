@@ -24,7 +24,7 @@ Serial in ra địa chỉ IP; mở địa chỉ đó trên thiết bị cùng ho
 
 | Cách | Lệnh |
 |---|---|
-| Web | `http://<ip>/`: nhập ngưỡng áp max → Start → đặt áp bằng thanh trượt, ô số hoặc nút −/+; áp hồi tiếp cập nhật liên tục |
+| Web | `http://<ip>/`: nhập ngưỡng áp max → Start → đặt áp bằng thanh trượt, ô số hoặc nút −/+; đồ thị áp thực/áp đặt theo thời gian (tối đa 10 phút, tính từ lúc mở trang), tải CSV |
 | Serial | `start 200` (ngưỡng max kPa), số kPa để đặt áp, `stop`, `?` xem trạng thái |
 | `GET /api/status` | trạng thái dạng JSON |
 | `POST /api/start` | tham số form `max_kpa` |

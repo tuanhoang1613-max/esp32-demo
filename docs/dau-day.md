@@ -67,6 +67,6 @@ cao nhất định dùng: phải dưới 2.5V.
 1. Đo VCC thật của MCP4725, điền `vref`.
 2. Nếu thay van khác: điền dải áp suất và dải điện áp ngõ vào (`signalMin/Max`), FB (`vMin/vMax`) theo datasheet.
 3. Không có cầu phân áp thì giữ `rTop` = 0. Nếu lắp cầu, điền giá trị đo được vào `rTop`, `rBottom`.
-4. Chưa nối van: Start, đặt vài mức, đo OUT và so với "Điện áp DAC" trên web.
+4. Chưa nối van: Start, đặt vài mức, đo OUT và so với "Điện áp điều khiển" trên web.
 5. Nối van ở áp thấp, so áp suất với đồng hồ cơ ở ít nhất 3 điểm.
 6. Khớp rồi mới đổi `CALIBRATED` thành `true`.
