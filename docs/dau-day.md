@@ -12,7 +12,8 @@
    CKD dòng EVR (SM-606132-A) ghi ngược lại: nâu = +24V, **đen = ngõ ra analog 1-5V**,
    xanh = 0V, **trắng = ngõ vào**. Chưa tìm được tài liệu nào của đúng mã EVR-2600, nên phải
    đối chiếu nhãn/datasheet của van. Không được suy ra từ màu dây.
-4. **Không nối thẳng FB vào GPIO34.** Chân ESP32 chỉ chịu khoảng 3.3V. Phải có cầu phân áp.
+4. **Đo điện áp FB trước khi cắm vào D34** (xem mục "Feedback" bên dưới). Chân ESP32 chỉ chịu
+   khoảng 3.3V.
 5. **Cấp MCP4725 bằng 3V3, không dùng VIN (5V).** Module có điện trở kéo SDA/SCL lên VCC; VCC = 5V
    sẽ đưa 5V vào chân ESP32. Ở 3.3V thì nối thẳng, không cần mạch chuyển mức.
 
@@ -37,16 +38,25 @@ Van (ghi theo chức năng; xác định màu dây bằng datasheet):
 | +24V | Nguồn 24V + |
 | GND | Nguồn 24V GND, ESP32 GND, MCP4725 GND (chung mass) |
 | Ngõ vào điều khiển | MCP4725 OUT |
-| Feedback (FB) | 33 kΩ → D34 (cạnh trái, thứ 4 từ trên) |
+| Feedback (FB) | điện trở nối tiếp 10 kΩ → D34 (cạnh trái, thứ 4 từ trên) |
+
+## Feedback
 
 ```
-FB của van ──[ 33k ]──┬── D34
-                      ├──[ 10k ]─── GND
-                      └──[ 100nF ]─ GND
+FB của van ──[ 10k ]──── D34
 ```
 
-**Cầu phân áp 33k/10k** chia 4.3 lần: 5V → 1.16V, 10V → 2.33V, nên an toàn cho cả FB 1-5V
-lẫn 0-10V. ADC của ESP32 kém chính xác khi chân dưới khoảng 0.15V (FB dưới khoảng 0.65V).
+Không dùng cầu phân áp, vì điều khiển tối đa 3.3V trên thang 10V (33%) nên bình thường FB cũng thấp:
+
+| Loại FB | FB khi điều khiển 3.3V | Nối không chia áp |
+|---|---|---|
+| 1-5V | 2.32V | được, nằm trong vùng ADC chính xác (0.15-2.45V) |
+| 0-10V | 3.3V | **không nên**: ADC bão hòa ở khoảng 3.1V, cần cầu phân áp |
+
+FB do mạch của van (nguồn 24V) tạo ra, nên vẫn có thể cao hơn khi van lỗi, kẹt, áp vọt hoặc đấu
+nhầm dây. Điện trở 10k nối tiếp giới hạn dòng vào chân (khoảng 0.15 mA ở 5V, 0.65 mA ở 10V); nó giảm
+rủi ro chứ không bảo vệ hoàn toàn. Trước khi cắm, đo FB ở áp thấp nhất và ở mức điều khiển
+cao nhất định dùng: phải dưới 2.5V.
 
 **Ngõ ra 0-3.3V:** MCP4725 xuất tối đa bằng VCC của nó. Van có ngõ vào 0-10V thì chỉ đạt khoảng
 33% dải áp suất, loại 0-5V thì khoảng 66%. Firmware không nhận ngưỡng max cao hơn mức đó.
@@ -55,7 +65,7 @@ lẫn 0-10V. ADC của ESP32 kém chính xác khi chân dưới khoảng 0.15V (
 
 1. Đo VCC thật của MCP4725, điền `vref`.
 2. Điền dải áp suất và dải điện áp ngõ vào (`signalMin/Max`), FB (`vMin/vMax`) theo datasheet.
-3. Điền giá trị điện trở đo được vào `rTop`, `rBottom`.
+3. Không có cầu phân áp thì giữ `rTop` = 0. Nếu lắp cầu, điền giá trị đo được vào `rTop`, `rBottom`.
 4. Chưa nối van: Start, đặt vài mức, đo OUT và so với "Điện áp DAC" trên web.
 5. Nối van ở áp thấp, so áp suất với đồng hồ cơ ở ít nhất 3 điểm.
 6. Khớp rồi mới đổi `CALIBRATED` thành `true`.

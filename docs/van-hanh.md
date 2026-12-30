@@ -30,12 +30,13 @@ Làm theo thứ tự. Bước sau chỉ an toàn khi bước trước đã đạ
 
 ## B. Lần đầu: nối van
 
-1. Ngắt hết nguồn. **Khóa khí.** Nối chung GND, nối OUT vào ngõ vào van, để hở đầu ra cầu phân áp
-   (chưa cắm vào GPIO34).
+1. Ngắt hết nguồn. **Khóa khí.** Nối chung GND, nối OUT vào ngõ vào van, để hở dây FB
+   (chưa cắm vào D34).
 2. Đo điện trở: +24V không được thông với VIN, VCC, GPIO34 hay OUT.
 3. Cấp USB trước, rồi cấp 24V.
-4. Đo điểm giữa cầu phân áp so với GND: phải dưới 2.5V. Đạt thì tắt nguồn, cắm vào GPIO34, bật lại.
-5. Mở khí ở áp thấp. Đặt ngưỡng max thấp, Start, tăng từng nấc nhỏ và so web với đồng hồ cơ.
+4. Mở khí. Đo FB so với GND lúc chưa Start, rồi Start và tăng dần tới mức cao nhất định dùng:
+   FB phải luôn dưới 2.5V. Đạt thì STOP, tắt nguồn, nối FB qua điện trở 10k vào D34, bật lại.
+5. Đặt ngưỡng max thấp, Start, tăng từng nấc nhỏ và so web với đồng hồ cơ.
 6. Lấy ít nhất 3 điểm. Nếu lệch, sửa dải trong `config.h`. Khớp thì đổi `CALIBRATED` thành `true`.
 
 ## C. Vận hành hằng ngày
@@ -58,7 +59,7 @@ Muốn đổi ngưỡng max: STOP → nhập ngưỡng mới → Start.
 |---|---|
 | Web báo "Mất kết nối tới ESP32" | Van **vẫn giữ áp**. Gõ `stop` qua Serial hoặc khóa khí. ESP32 tự kết nối lại |
 | "Không giao tiếp được với MCP4725" | Van có thể còn giữ áp: **khóa khí trước**, rồi kiểm tra dây I2C |
-| "Mất tín hiệu hồi tiếp" | STOP, kiểm tra dây FB, cầu phân áp, nguồn 24V của van |
+| "Mất tín hiệu hồi tiếp" | STOP, kiểm tra dây FB, điện trở 10k, nguồn 24V của van |
 | Áp hồi tiếp vượt ngưỡng max | STOP. Firmware không tự ngắt trong trường hợp này |
 | Áp thực chỉ bằng một nửa áp đặt | Kiểm tra dải ngõ vào van (`signalMax`) |
 

@@ -70,8 +70,8 @@ inline float feedbackToPressure(float fbVolts, const FeedbackConfig& c) {
 
 // Dải có "live zero" (vd 1-5V): điện áp thấp hẳn dưới vMin nghĩa là đứt dây/mất nguồn.
 // Dải bắt đầu từ 0V không phân biệt được đứt dây với áp suất 0.
-// Ngưỡng 80% nằm trên mức ~0.6V mà ADC ESP32 vẫn báo khi chân thực tế là 0V
-// (offset ~142mV sau cầu phân áp 33k/10k).
+// Ngưỡng 80% nằm trên mức ADC ESP32 vẫn báo khi chân thực tế là 0V: ~0.14V nếu nối
+// không chia áp, ~0.6V nếu qua cầu phân áp 33k/10k.
 inline bool feedbackOk(float fbVolts, const FeedbackConfig& c) {
   return c.vMin < 1.0f || fbVolts >= 0.8f * c.vMin;
 }

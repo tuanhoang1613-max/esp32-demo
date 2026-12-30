@@ -22,7 +22,7 @@ static float maxKpa = 0;      // ngưỡng của lần chạy hiện tại
 static float setpointKpa = 0;
 static uint16_t dacCode = 0;
 static float adcVolts = 0;       // tại chân GPIO34
-static float feedbackVolts = 0;  // trên dây FB, trước cầu phân áp
+static float feedbackVolts = 0;  // trên dây FB của van
 
 // ---- Điều khiển ----
 

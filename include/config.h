@@ -23,10 +23,12 @@ constexpr valve::OutputConfig OUTPUT_CFG = {
     600.0f,  // pMax (kPa) - GIÁ TRỊ TẠM, lấy theo nhãn van
 };
 
-// ---- Hồi tiếp: van -> cầu phân áp -> GPIO34 ----
+// ---- Hồi tiếp: van -> điện trở nối tiếp 10k -> GPIO34 (không chia áp) ----
 constexpr valve::FeedbackConfig FEEDBACK_CFG = {
-    33.0f,   // rTop: điện trở từ dây FB tới GPIO34 (kOhm)
-    10.0f,   // rBottom: điện trở từ GPIO34 tới GND (kOhm)
+    // Không có cầu phân áp: rTop = 0 nên tỉ số là 1. Điện trở nối tiếp 10k không làm sụt áp
+    // đáng kể vì ADC gần như không lấy dòng. Nếu lắp cầu phân áp 33k/10k: đổi thành 33 và 10.
+    0.0f,    // rTop (kOhm)
+    10.0f,   // rBottom (kOhm)
     1.0f,    // vMin: điện áp FB tại pMin (V) - GIẢ ĐỊNH, kiểm tra datasheet
     5.0f,    // vMax: điện áp FB tại pMax (V) - GIẢ ĐỊNH, kiểm tra datasheet
     0.0f,    // pMin (kPa)
