@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <ESPmDNS.h>
 #include <Mcp4725.h>
 #include <WebServer.h>
 #include <WiFi.h>
@@ -194,7 +195,9 @@ static void handleWifi(uint32_t now) {
   } else if (!connected && wasConnected) {
     Serial.println("Mat WiFi, dang ket noi lai (giu nguyen ap suat dat)");
     lastAttempt = now;
-  } else if (!connected && now - lastAttempt >= WIFI_RETRY_MS) {
+  } else if (!connected && now - lastAttempt >= WIFI_RETRY_MS &&
+             WiFi.softAPgetStationNum() == 0) {
+    // Dò hotspot làm gián đoạn WiFi riêng, nên không dò khi đang có máy nối vào đó.
     lastAttempt = now;
     Serial.println("Chua co WiFi, thu lai...");
     WiFi.disconnect();
@@ -222,8 +225,17 @@ void setup() {
   analogSetPinAttenuation(PIN_FEEDBACK, ADC_11db);
   sampleFeedback();
 
-  WiFi.mode(WIFI_STA);
+  // Vừa phát WiFi riêng (IP luôn là 192.168.4.1), vừa kết nối hotspot.
+  WiFi.mode(WIFI_AP_STA);
+  WiFi.setAutoReconnect(false);  // handleWifi() tự kết nối lại
+  if (WiFi.softAP(AP_SSID, AP_PASSWORD)) {
+    Serial.print("WiFi rieng \"" AP_SSID "\", mo http://");
+    Serial.println(WiFi.softAPIP());
+  } else {
+    Serial.println("LOI: khong phat duoc WiFi rieng (mat khau phai tu 8 ky tu)");
+  }
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  if (!MDNS.begin(MDNS_NAME)) Serial.println("LOI: khong khoi tao duoc mDNS");
   setupServer();
 }
 

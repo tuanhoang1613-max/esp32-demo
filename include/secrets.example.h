@@ -4,3 +4,7 @@
 
 #define WIFI_SSID "ten-hotspot"
 #define WIFI_PASSWORD "mat-khau"
+
+// WiFi do ESP32 tự phát, mở http://192.168.4.1. Mật khẩu từ 8 ký tự.
+#define AP_SSID "VAN-ESP32"
+#define AP_PASSWORD "doi-mat-khau"

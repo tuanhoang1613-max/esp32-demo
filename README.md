@@ -17,7 +17,10 @@ pio run -t upload
 pio device monitor
 ```
 
-Serial in ra địa chỉ IP; mở địa chỉ đó trên thiết bị cùng hotspot. ESP32 chỉ bắt được WiFi
+Cách nhanh nhất: nối điện thoại vào WiFi `VAN-ESP32` do ESP32 phát (mật khẩu `AP_PASSWORD` trong
+`secrets.h`) rồi mở `http://192.168.4.1`; địa chỉ này không đổi.
+
+Hoặc dùng hotspot: mở `http://van.local` (một số máy Android không hỗ trợ). Serial cũng in ra địa chỉ IP; mở địa chỉ đó trên thiết bị cùng hotspot. ESP32 chỉ bắt được WiFi
 2.4 GHz (iPhone: bật "Tối đa hóa khả năng tương thích").
 
 ## Sử dụng
@@ -41,7 +44,7 @@ Serial in ra địa chỉ IP; mở địa chỉ đó trên thiết bị cùng ho
 - Đổi áp an toàn phải Stop trước; khởi động lại ESP32 phải nhập lại áp an toàn.
 - Mất MCP4725: **nếu chỉ đứt dây I2C, DAC vẫn giữ điện áp cũ và van vẫn giữ áp**; phải khóa
   nguồn khí. Khi nối lại, firmware đưa DAC về 0V và phải Start lại.
-- API không có mật khẩu: ai vào được hotspot đều điều khiển được van.
+- API không có mật khẩu: ai vào được hotspot hoặc WiFi `VAN-ESP32` đều điều khiển được van.
 
 ## Cấu trúc
 

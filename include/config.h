@@ -40,3 +40,4 @@ constexpr uint32_t SAMPLE_INTERVAL_MS = 100;
 constexpr int ADC_SAMPLES = 64;
 constexpr uint32_t DAC_REFRESH_MS = 1000;
 constexpr uint32_t WIFI_RETRY_MS = 15000;
+constexpr char MDNS_NAME[] = "van";  // http://van.local
